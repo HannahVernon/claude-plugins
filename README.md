@@ -57,8 +57,34 @@ parallel plans, and not at all in batch mode), normalizes cardinality per
 execution, and recognizes the optimizer's default-guess selectivity fingerprints.
 `--node N` drills into a single operator; `--sql` recovers full statement text.
 
-Requires Python 3 (standard library only). Without it, the skill degrades to a
-documented `grep`-based fallback and says plainly what it cannot determine.
+Requires Python 3 (standard library only). Without it, the skill can use the
+bundled PowerShell extractor (`scripts/extract.ps1`, a .NET port that produces the
+same digest), or degrade to a documented `grep`-based fallback and say plainly
+what it cannot determine.
+
+## GitHub Copilot CLI
+
+This plugin also works in [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/copilot-cli/),
+which reads the same `SKILL.md` and `plugin.json` format.
+
+```
+copilot plugin marketplace add erikdarlingdata/claude-plugins
+copilot plugin install sqlserver-query-plans@erikdarling
+```
+
+Or add just the skill, without the marketplace:
+
+```
+/skills add ./plugins/sqlserver-query-plans/skills/query-plan-analysis
+```
+
+As in Claude Code, the skill is model-invoked: point Copilot at a `.sqlplan` and ask.
+
+Where Python is unavailable — or a default Windows console raises a code-page error
+printing a plan-derived string — the skill can run the bundled PowerShell extractor
+`scripts/extract.ps1` instead of `extract.py`. It is a .NET port validated for the
+same findings (warnings and self-time rankings) on real multi-statement, serial, and
+parallel plans, and uses only PowerShell.
 
 ## About
 

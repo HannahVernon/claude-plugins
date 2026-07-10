@@ -2,6 +2,27 @@
 
 Use `scripts/extract.py` when you can. This file is the fallback.
 
+## A PowerShell alternative (Windows, or anywhere without Python)
+
+Before dropping to `grep`, note that `scripts/extract.ps1` is a fuller no-Python
+option. It is a .NET/PowerShell port of `extract.py` and does the same work: the
+encoding handling described below, per-thread self-time attribution, warnings
+grouping, per-execution cardinality, and the multi-statement walk. You get the real
+digest, not a partial one.
+
+```
+pwsh -File <this-skill-dir>/scripts/extract.ps1 /path/to/plan.sqlplan
+pwsh -File <this-skill-dir>/scripts/extract.ps1 /path/to/plan.sqlplan -Top 20
+```
+
+It uses only .NET (no modules) and runs on Windows PowerShell 5.1 and PowerShell 7+.
+Because it does not print through Python's stdout, it also sidesteps the code-page
+error `extract.py` can raise on a default Windows console when a plan contains a byte
+outside the console's code page.
+
+Prefer `extract.py` when Python is present; reach for `extract.ps1` when it is not.
+The `grep` recipes below are the last resort when neither is available.
+
 ## The encoding problem comes first
 
 `.sqlplan` files written by SSMS are **UTF-16**. Text tools see a null byte
